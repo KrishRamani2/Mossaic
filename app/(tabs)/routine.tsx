@@ -14,7 +14,6 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, Radius, Shadow } from '../../src/constants/theme';
 import { useApp } from '../../src/context/AppContext';
-import { DEMO_PRODUCTS } from '../../src/data/demo-products';
 import {
   getTodayItems,
   computeDayStats,
@@ -46,7 +45,7 @@ const SKIP_REASONS: { key: SkipReason; label: string; emoji: string }[] = [
 
 export default function RoutineScreen() {
   const router = useRouter();
-  const { routineItems, usageLogs, routines, logActivity, upsertRoutine } = useApp();
+  const { routineItems, usageLogs, routines, logActivity, upsertRoutine, catalogue } = useApp();
   const [skipModal, setSkipModal] = useState<{ itemId: string; productId: string } | null>(null);
   const [selectedSkipReason, setSelectedSkipReason] = useState<SkipReason | null>(null);
 
@@ -217,7 +216,7 @@ export default function RoutineScreen() {
           ) : (
             <View style={styles.itemList}>
               {todayItems.map(({ item, logStatus }) => {
-                const product = DEMO_PRODUCTS.find((p) => p.id === item.productId);
+                const product = catalogue.find((p) => p.id === item.productId);
                 if (!product) return null;
                 return (
                   <View key={item.id} style={styles.routineItem}>

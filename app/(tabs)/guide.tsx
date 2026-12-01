@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, Radius } from '../../src/constants/theme';
 
 const GUIDE_ARTICLES = [
@@ -157,8 +158,25 @@ export default function GuideScreen() {
   return (
     <SafeAreaView style={styles.safe}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Product Guide</Text>
-        <Text style={styles.headerSub}>Educational content for your personal care journey</Text>
+        <View>
+          <Text style={styles.eyebrow}>LEARN & EXPLORE</Text>
+          <Text style={styles.headerTitle}>Product Guide</Text>
+          <Text style={styles.headerSub}>Simple guidance for better everyday care.</Text>
+        </View>
+        <View style={styles.headerIcon}>
+          <Ionicons name="book-outline" size={22} color={Colors.accent} />
+        </View>
+      </View>
+
+      <View style={styles.guideSummary}>
+        <View style={styles.summaryIcon}>
+          <Ionicons name="bulb-outline" size={22} color={Colors.accent} />
+        </View>
+        <View style={styles.summaryCopy}>
+          <Text style={styles.summaryTitle}>Learn at your own pace</Text>
+          <Text style={styles.summaryText}>{filtered.length} guides ready to explore</Text>
+        </View>
+        <Ionicons name="arrow-forward-outline" size={20} color={Colors.white} />
       </View>
 
       {/* Search */}
@@ -201,8 +219,9 @@ export default function GuideScreen() {
 
       {/* Disclaimer Banner */}
       <View style={styles.disclaimer}>
+        <Ionicons name="information-circle-outline" size={17} color={Colors.warning} />
         <Text style={styles.disclaimerText}>
-          📌 All content is sample educational information clearly labelled as demo. It does not constitute medical advice.
+          Demo education only. This content does not constitute medical advice.
         </Text>
       </View>
 
@@ -246,7 +265,21 @@ export default function GuideScreen() {
 
 const styles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: Colors.background },
-  header: { paddingHorizontal: Spacing[5], paddingTop: Spacing[5], paddingBottom: Spacing[2] },
+  header: {
+    paddingHorizontal: Spacing[5],
+    paddingTop: Spacing[5],
+    paddingBottom: Spacing[4],
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  eyebrow: {
+    color: Colors.accent,
+    fontSize: 10,
+    fontWeight: Typography.fontWeight.bold,
+    letterSpacing: 1.2,
+    marginBottom: 5,
+  },
   headerTitle: {
     fontSize: Typography.fontSize['2xl'],
     fontWeight: Typography.fontWeight.bold,
@@ -254,6 +287,35 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
   },
   headerSub: { fontSize: Typography.fontSize.sm, color: Colors.textSecondary, marginTop: 4 },
+  headerIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: Radius.full,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: Colors.accentLight,
+  },
+  guideSummary: {
+    marginHorizontal: Spacing[5],
+    marginBottom: Spacing[4],
+    padding: Spacing[4],
+    borderRadius: Radius.xl,
+    backgroundColor: Colors.accent,
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  summaryIcon: {
+    width: 44,
+    height: 44,
+    borderRadius: Radius.full,
+    backgroundColor: '#DDEBE2',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: Spacing[3],
+  },
+  summaryCopy: { flex: 1 },
+  summaryTitle: { color: Colors.white, fontSize: Typography.fontSize.sm, fontWeight: Typography.fontWeight.bold },
+  summaryText: { color: '#CFE2D6', fontSize: Typography.fontSize.xs, marginTop: 4 },
 
   searchRow: { paddingHorizontal: Spacing[5], marginBottom: Spacing[4] },
   searchBox: {
@@ -305,15 +367,18 @@ const styles = StyleSheet.create({
 
   disclaimer: {
     marginHorizontal: Spacing[5],
-    marginBottom: Spacing[3],
+    marginBottom: Spacing[4],
     backgroundColor: Colors.warningLight,
     borderRadius: Radius.md,
     padding: Spacing[3],
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: Spacing[2],
   },
   disclaimerText: { fontSize: Typography.fontSize.xs, color: Colors.warning, lineHeight: 18 },
 
   articleScrollView: { flex: 1 },
-  scroll: { paddingHorizontal: Spacing[5], paddingBottom: Spacing[10] },
+  scroll: { paddingHorizontal: Spacing[5], paddingBottom: Spacing[4] },
   articleList: { gap: Spacing[3] },
 
   articleCard: {

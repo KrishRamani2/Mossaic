@@ -1,6 +1,6 @@
 import { storage } from './storage';
 import { AppSettings, DEFAULT_SETTINGS } from '../../types/user';
-import { UserProduct } from '../../types/product';
+import { Product, UserProduct } from '../../types/product';
 import { Routine, RoutineItem, UsageLog, Reflection } from '../../types/routine';
 import {
   DEMO_USER_PRODUCTS,
@@ -43,6 +43,37 @@ export async function addUserProduct(product: UserProduct): Promise<void> {
   const existing = await getUserProducts();
   if (existing.find((p) => p.productId === product.productId)) return;
   await storage.setItem(storage.KEYS.USER_PRODUCTS, [...existing, product]);
+}
+
+export async function addCustomProduct(
+  product: Product,
+  userProduct: UserProduct
+): Promise<void> {
+  const [customProducts, userProducts] = await Promise.all([
+    getCustomProducts(),
+    getUserProducts(),
+  ]);
+  if (customProducts.some((existing) => existing.id === product.id)) {
+    throw new Error(`Product "${product.id}" already exists.`);
+  }
+  if (userProducts.some((existing) => existing.productId === product.id)) {
+    throw new Error(`Product "${product.id}" is already in the collection.`);
+  }
+
+  await storage.setItems([
+    {
+      key: storage.KEYS.CUSTOM_PRODUCTS,
+      value: [...customProducts, product],
+    },
+    {
+      key: storage.KEYS.USER_PRODUCTS,
+      value: [...userProducts, userProduct],
+    },
+  ]);
+}
+
+export async function getCustomProducts(): Promise<Product[]> {
+  return (await storage.getItem<Product[]>(storage.KEYS.CUSTOM_PRODUCTS)) ?? [];
 }
 
 export async function removeUserProduct(userProductId: string): Promise<void> {

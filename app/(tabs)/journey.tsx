@@ -23,7 +23,6 @@ import {
   formatRelativeTime,
 } from '../../src/lib/analytics/analytics';
 import { Reflection } from '../../src/types/routine';
-import { DEMO_PRODUCTS } from '../../src/data/demo-products';
 import { SectionHeader, EmptyState } from '../../src/components/common/UIComponents';
 
 const MOODS: { key: Reflection['mood']; emoji: string; label: string }[] = [
@@ -34,7 +33,7 @@ const MOODS: { key: Reflection['mood']; emoji: string; label: string }[] = [
 ];
 
 export default function JourneyScreen() {
-  const { routineItems, usageLogs, reflections, addReflection, removeReflection } = useApp();
+  const { routineItems, usageLogs, reflections, addReflection, removeReflection, catalogue } = useApp();
   const [showReflectionModal, setShowReflectionModal] = useState(false);
   const [reflectionText, setReflectionText] = useState('');
   const [selectedMood, setSelectedMood] = useState<Reflection['mood']>('good');
@@ -245,7 +244,7 @@ export default function JourneyScreen() {
               {reflections.map((r) => {
                 const moodObj = MOODS.find((m) => m.key === r.mood);
                 const relatedProduct = r.relatedProductId
-                  ? DEMO_PRODUCTS.find((p) => p.id === r.relatedProductId)
+                  ? catalogue.find((p) => p.id === r.relatedProductId)
                   : null;
                 return (
                   <View key={r.id} style={styles.reflectionCard}>

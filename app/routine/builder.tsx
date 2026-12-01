@@ -12,7 +12,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { Colors, Typography, Spacing, Radius } from '../../src/constants/theme';
 import { useApp } from '../../src/context/AppContext';
-import { DEMO_PRODUCTS } from '../../src/data/demo-products';
 import { generateId } from '../../src/lib/analytics/analytics';
 import { DayOfWeek, TimeOfDay } from '../../src/types/routine';
 
@@ -36,7 +35,7 @@ const TIMES: { key: TimeOfDay; label: string; emoji: string }[] = [
 export default function RoutineBuilderScreen() {
   const router = useRouter();
   const { productId: initialProductId } = useLocalSearchParams<{ productId?: string }>();
-  const { userProducts, routines, upsertRoutine, upsertRoutineItem } = useApp();
+  const { userProducts, routines, upsertRoutine, upsertRoutineItem, catalogue } = useApp();
 
   const [step, setStep] = useState(0);
   const [selectedProductId, setSelectedProductId] = useState<string | null>(initialProductId ?? null);
@@ -47,12 +46,12 @@ export default function RoutineBuilderScreen() {
   const myProductDetails = useMemo(() =>
     userProducts
       .filter((up) => up.status !== 'removed')
-      .map((up) => DEMO_PRODUCTS.find((p) => p.id === up.productId))
+      .map((up) => catalogue.find((p) => p.id === up.productId))
       .filter(Boolean),
-    [userProducts]
+    [userProducts, catalogue]
   );
 
-  const selectedProduct = DEMO_PRODUCTS.find((p) => p.id === selectedProductId);
+  const selectedProduct = catalogue.find((p) => p.id === selectedProductId);
 
   const toggleDay = (day: DayOfWeek) => {
     setSelectedDays((prev) =>

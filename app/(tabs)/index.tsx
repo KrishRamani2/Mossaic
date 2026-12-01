@@ -14,7 +14,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Colors, Radius, Shadow, Spacing, Typography } from '../../src/constants/theme';
 import { useApp } from '../../src/context/AppContext';
-import { DEMO_PRODUCTS } from '../../src/data/demo-products';
 import {
   computeDayStats,
   computeOverallConsistency,
@@ -39,6 +38,7 @@ export default function HomeScreen() {
     addProduct,
     settings,
     updateSettings,
+    catalogue,
   } = useApp();
 
   const today = todayString();
@@ -55,14 +55,14 @@ export default function HomeScreen() {
   const weeklyCompleted = weekStats.reduce((total, day) => total + day.completed, 0);
   const showRoutineRescue = useMemo(() => hasRecentSkips(usageLogs, 3), [usageLogs]);
   const collection = useMemo(
-    () => DEMO_PRODUCTS.filter((product) => userProducts.some(
+    () => catalogue.filter((product) => userProducts.some(
       (userProduct) => userProduct.productId === product.id && userProduct.status !== 'removed'
     )).concat(
-      DEMO_PRODUCTS.filter((product) => !userProducts.some(
+      catalogue.filter((product) => !userProducts.some(
         (userProduct) => userProduct.productId === product.id && userProduct.status !== 'removed'
       ))
     ).slice(0, 6),
-    [userProducts]
+    [catalogue, userProducts]
   );
 
   const handleComplete = async (itemId: string, productId: string) => {
@@ -179,7 +179,7 @@ export default function HomeScreen() {
           ) : (
             <View style={styles.routineList}>
               {todayItems.slice(0, 4).map(({ item, logStatus }) => {
-                const product = DEMO_PRODUCTS.find((candidate) => candidate.id === item.productId);
+                const product = catalogue.find((candidate) => candidate.id === item.productId);
                 if (!product) return null;
                 return (
                   <RoutineCard
@@ -233,7 +233,7 @@ export default function HomeScreen() {
 
           <SectionHeading title="Quick Actions" />
           <View style={styles.quickActions}>
-            <QuickAction icon="+" label="Add Product" onPress={() => router.push('/(tabs)/products')} />
+            <QuickAction icon="+" label="Add Product" onPress={() => router.push('/add-product')} />
             <QuickAction icon="▦" label="View My Routine" onPress={() => router.push('/(tabs)/routine')} />
             <QuickAction icon="▥" label="Track Progress" onPress={() => router.push('/(tabs)/journey')} />
             <QuickAction icon="▢" label="Product Guide" onPress={() => router.push('/(tabs)/guide')} />

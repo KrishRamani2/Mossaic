@@ -6,6 +6,8 @@ import {
   getSettings,
   saveSettings,
   getUserProducts,
+  getCustomProducts,
+  addCustomProduct as saveCustomProduct,
   addUserProduct,
   removeUserProduct,
   getRoutines,
@@ -43,6 +45,7 @@ interface AppContextType {
   // Actions
   updateSettings: (s: Partial<AppSettings>) => Promise<void>;
   addProduct: (p: UserProduct) => Promise<void>;
+  addCustomProduct: (product: Product, userProduct: UserProduct) => Promise<void>;
   removeProduct: (id: string) => Promise<void>;
   upsertRoutine: (r: Routine) => Promise<void>;
   removeRoutine: (id: string) => Promise<void>;
@@ -62,6 +65,7 @@ const AppContext = createContext<AppContextType | null>(null);
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
   const [userProducts, setUserProducts] = useState<UserProduct[]>([]);
+  const [customProducts, setCustomProducts] = useState<Product[]>([]);
   const [routines, setRoutines] = useState<Routine[]>([]);
   const [routineItems, setRoutineItems] = useState<RoutineItem[]>([]);
   const [usageLogs, setUsageLogs] = useState<UsageLog[]>([]);
@@ -69,9 +73,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   const refresh = useCallback(async () => {
-    const [s, up, rt, ri, ul, ref] = await Promise.all([
+    const [s, up, cp, rt, ri, ul, ref] = await Promise.all([
       getSettings(),
       getUserProducts(),
+      getCustomProducts(),
       getRoutines(),
       getRoutineItems(),
       getUsageLogs(),
@@ -79,6 +84,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ]);
     setSettings(s);
     setUserProducts(up);
+    setCustomProducts(cp);
     setRoutines(rt);
     setRoutineItems(ri);
     setUsageLogs(ul);
@@ -108,6 +114,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setUserProducts((prev) =>
       prev.find((x) => x.productId === p.productId) ? prev : [...prev, p]
     );
+  };
+
+  const addCustomProduct = async (product: Product, userProduct: UserProduct) => {
+    await saveCustomProduct(product, userProduct);
+    setCustomProducts((prev) => [...prev, product]);
+    setUserProducts((prev) => [...prev, userProduct]);
   };
 
   const removeProduct = async (id: string) => {
@@ -201,9 +213,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         usageLogs,
         reflections,
         isLoading,
-        catalogue: DEMO_PRODUCTS,
+        catalogue: [...DEMO_PRODUCTS, ...customProducts],
         updateSettings,
         addProduct,
+        addCustomProduct,
         removeProduct,
         upsertRoutine,
         removeRoutine,

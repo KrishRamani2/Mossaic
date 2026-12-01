@@ -14,14 +14,14 @@ import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { Colors, Typography, Spacing, Radius } from '../../src/constants/theme';
 import { useApp } from '../../src/context/AppContext';
-import { DEMO_PRODUCTS, PRODUCT_CATALOGUE_CATEGORIES } from '../../src/data/demo-products';
+import { PRODUCT_CATALOGUE_CATEGORIES } from '../../src/data/demo-products';
 import { generateId } from '../../src/lib/analytics/analytics';
 import { UserProduct } from '../../src/types/product';
 import { SectionHeader, Badge, EmptyState } from '../../src/components/common/UIComponents';
 
 export default function ProductsScreen() {
   const router = useRouter();
-  const { userProducts, addProduct, removeProduct } = useApp();
+  const { userProducts, addProduct, removeProduct, catalogue } = useApp();
   const [activeTab, setActiveTab] = useState<'my' | 'catalogue'>('my');
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
@@ -31,14 +31,14 @@ export default function ProductsScreen() {
       .filter((up) => up.status !== 'removed')
       .map((up) => ({
         userProduct: up,
-        product: DEMO_PRODUCTS.find((p) => p.id === up.productId),
+        product: catalogue.find((p) => p.id === up.productId),
       }))
       .filter((x) => x.product),
-    [userProducts]
+    [userProducts, catalogue]
   );
 
   const filteredCatalogue = useMemo(() => {
-    return DEMO_PRODUCTS.filter((p) => {
+    return catalogue.filter((p) => {
       const matchesSearch =
         !search ||
         p.name.toLowerCase().includes(search.toLowerCase()) ||
@@ -46,7 +46,7 @@ export default function ProductsScreen() {
       const matchesCat = selectedCategory === 'all' || p.category === selectedCategory;
       return matchesSearch && matchesCat;
     });
-  }, [search, selectedCategory]);
+  }, [catalogue, search, selectedCategory]);
 
   const isInMyProducts = (productId: string) =>
     userProducts.some((up) => up.productId === productId && up.status !== 'removed');
@@ -89,9 +89,15 @@ export default function ProductsScreen() {
           <Text style={styles.headerTitle}>My Products</Text>
           <Text style={styles.headerSub}>Thoughtfully chosen for your routine.</Text>
         </View>
-        <View style={styles.headerIcon}>
-          <Ionicons name="bag-handle-outline" size={22} color={Colors.accent} />
-        </View>
+        <TouchableOpacity
+          style={styles.addProductButton}
+          onPress={() => router.push('/add-product')}
+          accessibilityRole="button"
+          accessibilityLabel="Add a product"
+        >
+          <Ionicons name="add" size={19} color={Colors.white} />
+          <Text style={styles.addProductButtonText}>Add product</Text>
+        </TouchableOpacity>
       </View>
 
       <View style={styles.collectionSummary}>
@@ -348,13 +354,20 @@ const styles = StyleSheet.create({
     letterSpacing: -0.4,
   },
   headerSub: { fontSize: Typography.fontSize.sm, color: Colors.textSecondary, marginTop: 4 },
-  headerIcon: {
-    width: 44,
-    height: 44,
+  addProductButton: {
     borderRadius: Radius.full,
+    paddingHorizontal: Spacing[3],
+    height: 42,
+    flexDirection: 'row',
+    gap: 4,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: Colors.accentLight,
+    backgroundColor: Colors.accent,
+  },
+  addProductButtonText: {
+    color: Colors.white,
+    fontSize: Typography.fontSize.xs,
+    fontWeight: Typography.fontWeight.semibold,
   },
   collectionSummary: {
     marginHorizontal: Spacing[5],

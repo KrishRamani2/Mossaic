@@ -12,7 +12,6 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Colors, Typography, Spacing, Radius, Shadow, CategoryMeta } from '../../src/constants/theme';
-import { DEMO_PRODUCTS } from '../../src/data/demo-products';
 import { useApp } from '../../src/context/AppContext';
 import { generateId } from '../../src/lib/analytics/analytics';
 import { UserProduct } from '../../src/types/product';
@@ -20,9 +19,9 @@ import { UserProduct } from '../../src/types/product';
 export default function ProductPassportScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const { userProducts, addProduct, removeProduct, routineItems } = useApp();
+  const { userProducts, addProduct, removeProduct, routineItems, catalogue } = useApp();
 
-  const product = DEMO_PRODUCTS.find((p) => p.id === id);
+  const product = catalogue.find((p) => p.id === id);
   if (!product) {
     return (
       <SafeAreaView style={styles.safe}>

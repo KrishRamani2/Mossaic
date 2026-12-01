@@ -12,7 +12,6 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Colors, Typography, Spacing, Radius } from '../../src/constants/theme';
 import { useApp } from '../../src/context/AppContext';
-import { DEMO_PRODUCTS } from '../../src/data/demo-products';
 import {
   generateId,
   todayString,
@@ -50,7 +49,7 @@ const STRATEGIES: {
 
 export default function RoutineRescueScreen() {
   const router = useRouter();
-  const { routineItems, usageLogs, logActivity } = useApp();
+  const { routineItems, usageLogs, logActivity, catalogue } = useApp();
   const [selectedItems, setSelectedItems] = useState<string[]>([]);
   const [strategy, setStrategy] = useState<RescueStrategy>('reschedule');
   const [step, setStep] = useState<'select' | 'strategy' | 'done'>('select');
@@ -191,7 +190,7 @@ export default function RoutineRescueScreen() {
             ) : (
               <View style={styles.missedList}>
                 {missedItems.map(({ item, date, status }) => {
-                  const product = DEMO_PRODUCTS.find((p) => p.id === item.productId);
+                  const product = catalogue.find((p) => p.id === item.productId);
                   if (!product) return null;
                   const key = `${item.id}::${date}`;
                   const isSelected = selectedItems.includes(key);
